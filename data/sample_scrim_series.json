@@ -1,0 +1,95 @@
+{
+  "seriesName": "Cloud9 LCS Fearless BO5 Scrim Block",
+  "format": "BO5",
+  "fearlessMode": true,
+  "patch": "16.24.1",
+  "blueTeam": "Cloud9",
+  "redTeam": "Opponent Red",
+  "completedGames": [
+    {
+      "gameNumber": 1,
+      "winner": "blue",
+      "blueBans": [
+        "Azir",
+        "Kalista",
+        "Rumble",
+        "Rell",
+        "Maokai"
+      ],
+      "redBans": [
+        "Vi",
+        "Orianna",
+        "KSante",
+        "Ashe",
+        "Nautilus"
+      ],
+      "bluePicks": [
+        "Renekton",
+        "Sejuani",
+        "Taliyah",
+        "Varus",
+        "Renata"
+      ],
+      "redPicks": [
+        "Gnar",
+        "XinZhao",
+        "Ahri",
+        "Kaisa",
+        "Rakan"
+      ]
+    },
+    {
+      "gameNumber": 2,
+      "winner": "red",
+      "blueBans": [
+        "Poppy",
+        "Smolder",
+        "Leona",
+        "Yone",
+        "Skarner"
+      ],
+      "redBans": [
+        "Aurora",
+        "Ziggs",
+        "Braum",
+        "Jax",
+        "LeeSin"
+      ],
+      "bluePicks": [
+        "Ornn",
+        "Viego",
+        "Syndra",
+        "Jinx",
+        "Thresh"
+      ],
+      "redPicks": [
+        "Ambessa",
+        "JarvanIV",
+        "Viktor",
+        "Ezreal",
+        "Alistar"
+      ]
+    }
+  ],
+  "currentGame": {
+    "gameNumber": 3,
+    "blueBans": [
+      "Skarner",
+      "Aurora",
+      "Yone"
+    ],
+    "redBans": [
+      "Vi",
+      "Rumble",
+      "Kalista"
+    ],
+    "bluePicks": [
+      "KSante",
+      "Maokai"
+    ],
+    "redPicks": [
+      "Jax",
+      "LeeSin"
+    ]
+  }
+}
