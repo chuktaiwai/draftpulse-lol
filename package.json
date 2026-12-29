@@ -1,0 +1,20 @@
+{
+  "name": "draftpulse-lol",
+  "version": "1.0.0",
+  "description": "Pro League of Legends Fearless Draft Simulator, Synergy Radar, and Counter-Pick Assistant powered by Riot Data Dragon 16.24.1",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/engine.test.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "keywords": [
+    "league-of-legends",
+    "fearless-draft",
+    "esports",
+    "cloud9",
+    "jetbrains",
+    "draft-analytics"
+  ],
+  "author": "ChukTaiWai.ltd",
+  "license": "MIT"
+}
