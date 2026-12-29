@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DraftPulse LoL: Pro Fearless Draft Simulator &amp; Synergy Assistant</title>
+  <meta name="description" content="Zero-backend League of Legends BO3/BO5 Fearless Draft simulator, team synergy radar, damage-split analyzer, and explainable counter/flex recommender powered by official Riot Data Dragon 16.24.1." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">DP</div>
+      <div>
+        <h1>DraftPulse LoL <span class="tag-pill">Patch 16.24.1</span></h1>
+        <p class="subtitle">Pro Fearless Draft Simulator, Synergy Radar &amp; Explainable Counter Assistant</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <label class="ctrl-group">
+        <span>Format</span>
+        <select id="formatSelect">
+          <option value="BO5">BO5 Series</option>
+          <option value="BO3">BO3 Series</option>
+        </select>
+      </label>
+      <label class="toggle-pill">
+        <input type="checkbox" id="fearlessToggle" checked />
+        <span>Fearless Draft Lock</span>
+      </label>
+      <button id="btnLoadScrim" class="btn btn-accent" title="Load sample Cloud9 BO5 Game 3 Fearless state">Load C9 BO5 Scrim</button>
+      <button id="btnReset" class="btn btn-ghost">New Series</button>
+      <button id="btnShareUrl" class="btn btn-ghost">Copy Share URL</button>
+      <button id="btnExportJson" class="btn btn-ghost">Export JSON</button>
+      <button id="btnImportJson" class="btn btn-ghost">Import JSON</button>
+      <button id="btnExportBrief" class="btn btn-primary">Export Coaching Brief</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel series-bar">
+      <div class="series-meta">
+        <input id="seriesNameInput" class="inline-input title-input" value="Cloud9 LCS Fearless BO5 Scrim Block" aria-label="Series name" />
+        <div class="game-pills" id="gamePills"></div>
+        <div class="series-actions">
+          <button id="btnAdvanceBlue" class="btn btn-blue-sm">Finish Game (Blue Win) &rarr; Lock Picks</button>
+          <button id="btnAdvanceRed" class="btn btn-red-sm">Finish Game (Red Win) &rarr; Lock Picks</button>
+        </div>
+      </div>
+      <div class="fearless-strip">
+        <div class="fearless-header">
+          <strong>Fearless Pool Depletion (<span id="fearlessCount">0</span> Locked Across Completed Games)</strong>
+          <div class="depletion-pills" id="depletionPills"></div>
+        </div>
+        <div class="locked-chips" id="lockedChips"></div>
+      </div>
+    </section>
+
+    <section class="draft-grid">
+      <aside class="panel side-panel blue-panel">
+        <div class="side-header">
+          <input id="blueTeamInput" class="inline-input side-title blue-text" value="Cloud9" aria-label="Blue team name" />
+          <div class="synergy-badge blue-bg">Synergy <span id="blueSynergy">0</span>/100</div>
+        </div>
+
+        <div class="slot-section">
+          <div class="slot-label">Blue Bans (5)</div>
+          <div class="ban-row" id="blueBans"></div>
+        </div>
+
+        <div class="slot-section">
+          <div class="slot-label">Blue Picks (5)</div>
+          <div class="pick-list" id="bluePicks"></div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-title">Damage Split (AD / AP / True)</div>
+          <div class="dmg-bar" id="blueDmgBar"></div>
+          <div class="dmg-legend" id="blueDmgLegend"></div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-title">Composition Radar</div>
+          <div class="radar-wrap" id="blueRadar"></div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-title">Structural Risk Flags</div>
+          <ul class="risk-list" id="blueRisks"></ul>
+        </div>
+      </aside>
+
+      <section class="center-col">
+        <div class="panel action-bar">
+          <div class="action-modes" id="actionModes">
+            <button class="mode-btn active" data-action="bluePick">Blue Pick</button>
+            <button class="mode-btn" data-action="redPick">Red Pick</button>
+            <button class="mode-btn" data-action="blueBan">Blue Ban</button>
+            <button class="mode-btn" data-action="redBan">Red Ban</button>
+          </div>
+          <div class="search-row">
+            <input id="champSearch" class="search-input" type="search" placeholder="Search 173 champions by name or tag..." autocomplete="off" />
+            <div class="role-filters" id="roleFilters">
+              <button class="filter-btn active" data-role="ALL">All</button>
+              <button class="filter-btn" data-role="Top">Top</button>
+              <button class="filter-btn" data-role="Jungle">Jgl</button>
+              <button class="filter-btn" data-role="Mid">Mid</button>
+              <button class="filter-btn" data-role="Bot">Bot</button>
+              <button class="filter-btn" data-role="Support">Sup</button>
+            </div>
+          </div>
+          <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="panel rec-panel">
+          <div class="rec-header">
+            <div>
+              <h2>Top-5 Explainable Counter &amp; Flex Picks</h2>
+              <p class="rec-sub">Deterministic weights: Role Fill (28) + Damage Balance (22) + Synergy (20) + Counter Edge (18) + Flex (12). Zero fabricated winrates.</p>
+            </div>
+            <div class="rec-side-switch">
+              <button class="rec-tab active" data-rec-side="blue">For Blue</button>
+              <button class="rec-tab" data-rec-side="red">For Red</button>
+            </div>
+          </div>
+          <div class="rec-list" id="recList"></div>
+        </div>
+
+        <div class="panel pool-panel">
+          <div class="pool-header">
+            <span>Champion Pool (<span id="poolShowing">173</span> shown)</span>
+            <span class="pool-legend">
+              <i class="dot dot-avail"></i> Open
+              <i class="dot dot-fearless"></i> Fearless Locked
+              <i class="dot dot-used"></i> Used This Game
+            </span>
+          </div>
+          <div class="champ-grid" id="champGrid"></div>
+        </div>
+      </section>
+
+      <aside class="panel side-panel red-panel">
+        <div class="side-header">
+          <input id="redTeamInput" class="inline-input side-title red-text" value="Opponent Red" aria-label="Red team name" />
+          <div class="synergy-badge red-bg">Synergy <span id="redSynergy">0</span>/100</div>
+        </div>
+
+        <div class="slot-section">
+          <div class="slot-label">Red Bans (5)</div>
+          <div class="ban-row" id="redBans"></div>
+        </div>
+
+        <div class="slot-section">
+          <div class="slot-label">Red Picks (5)</div>
+          <div class="pick-list" id="redPicks"></div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-title">Damage Split (AD / AP / True)</div>
+          <div class="dmg-bar" id="redDmgBar"></div>
+          <div class="dmg-legend" id="redDmgLegend"></div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-title">Composition Radar</div>
+          <div class="radar-wrap" id="redRadar"></div>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-title">Structural Risk Flags</div>
+          <ul class="risk-list" id="redRisks"></ul>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <dialog id="ioModal" class="io-modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Export</h3>
+      <button id="btnCloseModal" class="btn btn-ghost">Close</button>
+    </div>
+    <textarea id="modalTextarea" rows="16" spellcheck="false"></textarea>
+    <div class="modal-foot">
+      <button id="btnModalCopy" class="btn btn-primary">Copy to Clipboard</button>
+      <button id="btnModalApply" class="btn btn-accent" style="display:none;">Import Series JSON</button>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <span>DraftPulse LoL v1.0.0 &middot; Built for Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 &middot; MIT Open Source</span>
+    <span>Data: Official Riot Data Dragon 16.24.1 (cached offline, zero API key required) &middot; <a href="https://github.com/chuktaiwai/draftpulse-lol" target="_blank" rel="noopener">GitHub Repo</a></span>
+  </footer>
+
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>
